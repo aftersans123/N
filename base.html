@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}N-Tech — Інтернет-магазин електроніки{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="rz-header">
+        <div class="rz-container rz-header-inner">
+            <a href="{% url 'product_list' %}" class="rz-logo">
+                <span class="rz-logo-icon">N</span>
+                <span class="rz-logo-text">N-TECH</span>
+            </a>
+
+            <nav class="rz-nav">
+                <a href="{% url 'product_list' %}" class="rz-catalog-btn">☰ Каталог</a>
+
+                <form action="{% url 'product_list' %}" method="get" class="rz-search-form">
+                    <input type="text" name="q" placeholder="Я шукаю..." value="{{ request.GET.q|default:'' }}">
+                    <button type="submit">Знайти</button>
+                </form>
+
+                <div class="rz-user-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'profile' %}" class="rz-nav-link">👤 {{ user.username }}</a>
+                        <form action="{% url 'logout' %}" method="post" class="rz-inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="rz-logout-btn">Вийти</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="rz-nav-link">Увійти</a>
+                        <a href="{% url 'register' %}" class="rz-nav-link rz-register-link">Реєстрація</a>
+                    {% endif %}
+
+                    <a href="{% url 'cart_detail' %}" class="rz-cart-btn">
+                        🛒 Кошик
+                        <span class="rz-cart-badge">{{ cart|length }}</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    {% block breadcrumbs %}{% endblock %}
+
+    {% if messages %}
+    <div class="rz-container rz-messages">
+        {% for message in messages %}
+            <div class="rz-alert rz-alert-{{ message.tags }}">
+                <span>{{ message }}</span>
+                <button type="button" class="rz-alert-close" onclick="this.parentElement.remove();">&times;</button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="rz-container rz-main">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="rz-footer">
+        <div class="rz-container">
+            <p>&copy; 2026 N-Tech Marketplace. Усі права захищено.</p>
+        </div>
+    </footer>
+</body>
+</html>

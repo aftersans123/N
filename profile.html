@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Особистий кабінет — N-Tech{% endblock %}
+
+{% block breadcrumbs %}
+<div class="rz-container rz-breadcrumbs">
+    <a href="{% url 'product_list' %}">Головна</a>
+    <span>/</span>
+    <span class="rz-crumb-current">Особистий кабінет</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="rz-profile-layout">
+    <aside class="rz-profile-sidebar">
+        <div class="rz-card rz-profile-card">
+            <div class="rz-avatar-wrapper">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" class="rz-avatar-img">
+                {% else %}
+                    <div class="rz-avatar-placeholder">
+                        {{ user.username|first|upper }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <h2 class="rz-profile-name">{{ user.username }}</h2>
+            <p class="rz-profile-email">{{ user.email|default:"Email не вказано" }}</p>
+            <span class="rz-badge-verified">✓ Покупець N-Tech</span>
+
+            <div class="rz-profile-links">
+                <a href="{% url 'profile' %}" class="rz-sidebar-link active">👤 Особисті дані</a>
+                <a href="{% url 'cart_detail' %}" class="rz-sidebar-link">
+                    🛒 Мій кошик <span class="rz-mini-badge">{{ cart|length }}</span>
+                </a>
+                <a href="{% url 'product_list' %}" class="rz-sidebar-link">📦 Перейти до каталогу</a>
+            </div>
+        </div>
+    </aside>
+
+    <section class="rz-profile-main">
+        <div class="rz-card rz-profile-section">
+            <div class="rz-section-header">
+                <h3>Особисті дані та доставка</h3>
+                <span class="rz-muted-text">Оновіть контактну інформацію для швидкого замовлення</span>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="rz-profile-form">
+                {% csrf_token %}
+                <div class="rz-form-grid">
+                    {% for field in form %}
+                        <div class="rz-form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <small class="rz-field-error">{{ field.errors|striptags }}</small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="rz-form-actions">
+                    <button type="submit" class="btn">💾 Зберегти зміни</button>
+                </div>
+            </form>
+        </div>
+
+        {% if orders %}
+        <div class="rz-card rz-profile-section">
+            <div class="rz-section-header">
+                <h3>Мої замовлення</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>№ Замовлення</th>
+                        <th>Дата</th>
+                        <th>Знижка</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.id }}</strong></td>
+                        <td>{{ order.created|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if order.discount %}
+                                <span class="rz-discount-tag">-{{ order.discount }}%</span>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td><span class="rz-status-pill">Оформлено</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+

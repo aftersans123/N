@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Shop Products</h2>
+
+  {% if products %}
+    <ul>
+      {% for product in products %}
+        <li style="margin-bottom: 10px;">
+          <strong>{{ product.name }}</strong> — ${{ product.price }}
+          <form action="{% url 'cart_add' product.id %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Add to Cart</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No products yet. Add some in the <a href="/admin/">Admin panel</a>!</p>
+  {% endif %}
+{% endblock %}
+
+</body>
+</html>

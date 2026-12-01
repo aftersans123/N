@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Checkout</h2>
+  <h3>Order Summary</h3>
+  <ul>
+    {% for item in cart %}
+      <li>{{ item.quantity }}x {{ item.product.name }} — ${{ item.total_price }}</li>
+    {% endfor %}
+  </ul>
+  <p><strong>Total: ${{ cart.get_total_price }}</strong></p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Place Order</button>
+  </form>
+{% endblock %}
+
+</body>
+</html>
